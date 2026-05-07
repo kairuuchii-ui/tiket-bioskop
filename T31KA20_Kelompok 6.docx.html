@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Website Tiket Bioskop Sesuai Database</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+            padding: 24px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            margin: 0;
+            color: #dbeafe;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 24px auto;
+            padding: 0 16px 40px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        h2,
+        h3 {
+            margin-top: 0;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .jadwal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 16px;
+        }
+
+        .jadwal-card {
+            background: #334155;
+            border: 1px solid #475569;
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .jadwal-card p {
+            margin: 6px 0;
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #0f766e;
+            border-radius: 999px;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-weight: bold;
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-block {
+            width: 100%;
+            margin-top: 14px;
+        }
+
+        .screen {
+            text-align: center;
+            max-width: 420px;
+            margin: 18px auto;
+            padding: 10px;
+            border-radius: 20px;
+            background: linear-gradient(180deg, #e2e8f0, #94a3b8);
+            color: #0f172a;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .seat-map {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .seat {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 0;
+            font-weight: bold;
+            cursor: pointer;
+            background: #475569;
+            color: white;
+        }
+
+        .seat.selected {
+            background: #22c55e;
+            color: #0f172a;
+        }
+
+        .seat.booked {
+            background: #ef4444;
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        .legend {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        .dot {
+            width: 14px;
+            height: 14px;
+            display: inline-block;
+            border-radius: 4px;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+
+        .available {
+            background: #475569;
+        }
+
+        .selected-dot {
+            background: #22c55e;
+        }
+
+        .booked-dot {
+            background: #ef4444;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: white;
+        }
+
+        .summary-box {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 14px;
+            background: #334155;
+        }
+
+        .summary-box p {
+            margin: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .muted {
+            color: #94a3b8;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th,
+        td {
+            border: 1px solid #475569;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #334155;
+            color: #f8fafc;
+        }
+
+        td {
+            color: #cbd5e1;
+        }
+
+        .success-box {
+            margin-top: 16px;
+            padding: 14px;
+            border-radius: 12px;
+            background: #14532d;
+            color: #dcfce7;
+            display: none;
+            white-space: pre-line;
+        }
+
+        @media (max-width: 1024px) {
+
+            .container,
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Website Penjualan Tiket Bioskop</h1>
+        <p>Struktur data mengikuti tabel: film, studio, kursi, jadwal</p>
+    </header>
+
+    <main class="container">
+        <section>
+            <div class="card">
+                <h2>Jadwal Tayang</h2>
+                <div id="jadwalList" class="jadwal-grid"></div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <h2>Pilih Kursi</h2>
+                <div id="selectedInfo" class="muted">Pilih salah satu jadwal terlebih dahulu.</div>
+                <div class="screen">LAYAR BIOSKOP</div>
+                <div id="seatMap" class="seat-map"></div>
+                <div class="legend">
+                    <span><i class="dot available"></i>Tersedia</span>
+                    <span><i class="dot selected-dot"></i>Dipilih</span>
+                    <span><i class="dot booked-dot"></i>Sudah dipesan</span>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <h2>Data Tabel Database</h2>
+                <div class="grid-2">
+                    <div>
+                        <h3>Tabel film</h3>
+                        <div class="table-wrapper">
+                            <table id="filmTable"></table>
+                        </div>
+                    </div>
+                    <div>
+                        <h3>Tabel studio</h3>
+                        <div class="table-wrapper">
+                            <table id="studioTable"></table>
+                        </div>
+                    </div>
+                    <div>
+                        <h3>Tabel kursi</h3>
+                        <div class="table-wrapper">
+                            <table id="kursiTable"></table>
+                        </div>
+                    </div>
+                    <div>
+                        <h3>Tabel jadwal</h3>
+                        <div class="table-wrapper">
+                            <table id="jadwalTable"></table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <aside class="card">
+            <h2>Form Pemesanan</h2>
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label for="namaPemesan">Nama Pemesan</label>
+                    <input type="text" id="namaPemesan" required>
+                </div>
+                <div class="form-group">
+                    <label for="emailPemesan">Email</label>
+                    <input type="email" id="emailPemesan" required>
+                </div>
+                <div class="form-group">
+                    <label for="metodePembayaran">Metode Pembayaran</label>
+                    <select id="metodePembayaran" required>
+                        <option value="">Pilih metode pembayaran</option>
+                        <option value="Transfer Bank">Transfer Bank</option>
+                        <option value="E-Wallet">E-Wallet</option>
+                        <option value="Virtual Account">Virtual Account</option>
+                        <option value="Kartu Kredit">Kartu Kredit</option>
+                    </select>
+                </div>
+
+                <div class="summary-box" id="orderSummary">
+                    <p><span>id_jadwal</span><strong>-</strong></p>
+                    <p><span>Film</span><strong>-</strong></p>
+                    <p><span>Studio</span><strong>-</strong></p>
+                    <p><span>Tanggal</span><strong>-</strong></p>
+                    <p><span>Jam</span><strong>-</strong></p>
+                    <p><span>Kursi</span><strong>-</strong></p>
+                    <p><span>Jumlah Tiket</span><strong>0</strong></p>
+                    <p><span>Harga per Tiket</span><strong>Rp 0</strong></p>
+                    <p><span>Total Bayar</span><strong>Rp 0</strong></p>
+                </div>
+
+                <button type="submit" class="btn btn-block">Pesan Tiket</button>
+            </form>
+
+            <div id="successBox" class="success-box"></div>
+        </aside>
+    </main>
+
+    <script>
+        const film = [
+            { id_film: 1, judul_film: 'Spider-Man: No Way Home', genre: 'Action', durasi: 150, rating_usia: '13+' },
+            { id_film: 2, judul_film: 'Avengers: Endgame', genre: 'Action', durasi: 180, rating_usia: '13+' }
+        ];
+
+        const studio = [
+            { id_studio: 1, nama_studio: 'Studio 1' },
+            { id_studio: 2, nama_studio: 'Studio 2' }
+        ];
+
+        const kursi = [
+            { id_kursi: 1, id_studio: 1, nomor_kursi: 'A1' },
+            { id_kursi: 2, id_studio: 1, nomor_kursi: 'A2' },
+            { id_kursi: 3, id_studio: 1, nomor_kursi: 'A3' },
+            { id_kursi: 4, id_studio: 1, nomor_kursi: 'A4' },
+            { id_kursi: 5, id_studio: 1, nomor_kursi: 'A5' },
+            { id_kursi: 6, id_studio: 1, nomor_kursi: 'A6' },
+            { id_kursi: 7, id_studio: 1, nomor_kursi: 'A7' },
+            { id_kursi: 8, id_studio: 1, nomor_kursi: 'A8' },
+            { id_kursi: 9, id_studio: 1, nomor_kursi: 'A9' },
+            { id_kursi: 10, id_studio: 1, nomor_kursi: 'A10' },
+            { id_kursi: 11, id_studio: 2, nomor_kursi: 'B1' },
+            { id_kursi: 12, id_studio: 2, nomor_kursi: 'B2' },
+            { id_kursi: 13, id_studio: 2, nomor_kursi: 'B3' },
+            { id_kursi: 14, id_studio: 2, nomor_kursi: 'B4' },
+            { id_kursi: 15, id_studio: 2, nomor_kursi: 'B5' },
+            { id_kursi: 16, id_studio: 2, nomor_kursi: 'B6' },
+            { id_kursi: 17, id_studio: 2, nomor_kursi: 'B7' },
+            { id_kursi: 18, id_studio: 2, nomor_kursi: 'B8' },
+            { id_kursi: 19, id_studio: 2, nomor_kursi: 'B9' },
+            { id_kursi: 20, id_studio: 2, nomor_kursi: 'B10' }
+        ];
+
+        const jadwal = [
+            { id_jadwal: 1, id_film: 1, id_studio: 1, tanggal: '2026-04-20', jam: '18:00:00', harga: 50000 },
+            { id_jadwal: 2, id_film: 2, id_studio: 2, tanggal: '2026-04-20', jam: '20:00:00', harga: 45000 }
+        ];
+
+        const tiketTerjual = {
+            1: ['A3', 'A4'],
+            2: ['B5', 'B7']
+        };
+
+        let selectedJadwal = null;
+        let selectedSeats = [];
+
+        const jadwalList = document.getElementById('jadwalList');
+        const seatMap = document.getElementById('seatMap');
+        const selectedInfo = document.getElementById('selectedInfo');
+        const orderSummary = document.getElementById('orderSummary');
+        const bookingForm = document.getElementById('bookingForm');
+        const successBox = document.getElementById('successBox');
+
+        function formatRupiah(value) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(value);
+        }
+
+        function getFilmById(idFilm) {
+            return film.find(item => item.id_film === idFilm);
+        }
+
+        function getStudioById(idStudio) {
+            return studio.find(item => item.id_studio === idStudio);
+        }
+
+        function renderTable(tableId, data) {
+            const table = document.getElementById(tableId);
+            if (!data.length) {
+                table.innerHTML = '<tr><td>Tidak ada data</td></tr>';
+                return;
+            }
+
+            const headers = Object.keys(data[0]);
+            const thead = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
+            const tbody = data.map(row => `
+        <tr>
+          ${headers.map(h => `<td>${row[h]}</td>`).join('')}
+        </tr>
+      `).join('');
+
+            table.innerHTML = thead + tbody;
+        }
+
+        function renderJadwal() {
+            jadwalList.innerHTML = jadwal.map(item => {
+                const dataFilm = getFilmById(item.id_film);
+                const dataStudio = getStudioById(item.id_studio);
+                return `
+          <div class="jadwal-card">
+            <h3>${dataFilm.judul_film}</h3>
+            <p><strong>id_jadwal:</strong> ${item.id_jadwal}</p>
+            <p><strong>id_film:</strong> ${item.id_film}</p>
+            <p><strong>id_studio:</strong> ${item.id_studio}</p>
+            <p><strong>Genre:</strong> ${dataFilm.genre}</p>
+            <p><strong>Durasi:</strong> ${dataFilm.durasi} menit</p>
+            <p><strong>Rating:</strong> ${dataFilm.rating_usia}</p>
+            <p><strong>Studio:</strong> ${dataStudio.nama_studio}</p>
+            <p><strong>Tanggal:</strong> ${item.tanggal}</p>
+            <p><strong>Jam:</strong> ${item.jam}</p>
+            <p><strong>Harga:</strong> ${formatRupiah(item.harga)}</p>
+            <div class="badge">Siap dipesan</div>
+            <button class="btn btn-block" type="button" onclick="selectJadwal(${item.id_jadwal})">Pilih Jadwal</button>
+          </div>
+        `;
+            }).join('');
+        }
+
+        function selectJadwal(idJadwal) {
+            selectedJadwal = jadwal.find(item => item.id_jadwal === idJadwal);
+            selectedSeats = [];
+
+            const dataFilm = getFilmById(selectedJadwal.id_film);
+            const dataStudio = getStudioById(selectedJadwal.id_studio);
+
+            selectedInfo.innerHTML = `
+        <strong>${dataFilm.judul_film}</strong><br>
+        ${dataStudio.nama_studio} | ${selectedJadwal.tanggal} | ${selectedJadwal.jam}<br>
+        Harga tiket: ${formatRupiah(selectedJadwal.harga)}
+      `;
+
+            successBox.style.display = 'none';
+            renderSeatMap();
+            renderSummary();
+        }
+
+        function renderSeatMap() {
+            if (!selectedJadwal) {
+                seatMap.innerHTML = '';
+                return;
+            }
+
+            const daftarKursi = kursi.filter(item => item.id_studio === selectedJadwal.id_studio);
+            const bookedSeats = tiketTerjual[selectedJadwal.id_jadwal] || [];
+
+            seatMap.innerHTML = daftarKursi.map(item => {
+                const isBooked = bookedSeats.includes(item.nomor_kursi);
+                const isSelected = selectedSeats.includes(item.nomor_kursi);
+                return `
+          <button
+            type="button"
+            class="seat ${isBooked ? 'booked' : ''} ${isSelected ? 'selected' : ''}"
+            onclick="toggleSeat('${item.nomor_kursi}')"
+            ${isBooked ? 'disabled' : ''}>
+            ${item.nomor_kursi}
+          </button>
+        `;
+            }).join('');
+        }
+
+        function toggleSeat(nomorKursi) {
+            if (!selectedJadwal) {
+                alert('Pilih jadwal terlebih dahulu.');
+                return;
+            }
+
+            if (selectedSeats.includes(nomorKursi)) {
+                selectedSeats = selectedSeats.filter(item => item !== nomorKursi);
+            } else {
+                selectedSeats.push(nomorKursi);
+            }
+
+            renderSeatMap();
+            renderSummary();
+        }
+
+        function renderSummary() {
+            const dataFilm = selectedJadwal ? getFilmById(selectedJadwal.id_film) : null;
+            const dataStudio = selectedJadwal ? getStudioById(selectedJadwal.id_studio) : null;
+            const jumlahTiket = selectedSeats.length;
+            const harga = selectedJadwal ? selectedJadwal.harga : 0;
+            const total = jumlahTiket * harga;
+
+            orderSummary.innerHTML = `
+        <p><span>id_jadwal</span><strong>${selectedJadwal ? selectedJadwal.id_jadwal : '-'}</strong></p>
+        <p><span>Film</span><strong>${dataFilm ? dataFilm.judul_film : '-'}</strong></p>
+        <p><span>Studio</span><strong>${dataStudio ? dataStudio.nama_studio : '-'}</strong></p>
+        <p><span>Tanggal</span><strong>${selectedJadwal ? selectedJadwal.tanggal : '-'}</strong></p>
+        <p><span>Jam</span><strong>${selectedJadwal ? selectedJadwal.jam : '-'}</strong></p>
+        <p><span>Kursi</span><strong>${selectedSeats.length ? selectedSeats.join(', ') : '-'}</strong></p>
+        <p><span>Jumlah Tiket</span><strong>${jumlahTiket}</strong></p>
+        <p><span>Harga per Tiket</span><strong>${formatRupiah(harga)}</strong></p>
+        <p><span>Total Bayar</span><strong>${formatRupiah(total)}</strong></p>
+      `;
+        }
+
+        bookingForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            if (!selectedJadwal) {
+                alert('Silakan pilih jadwal terlebih dahulu.');
+                return;
+            }
+
+            if (selectedSeats.length === 0) {
+                alert('Silakan pilih minimal 1 kursi.');
+                return;
+            }
+
+            const namaPemesan = document.getElementById('namaPemesan').value.trim();
+            const emailPemesan = document.getElementById('emailPemesan').value.trim();
+            const metodePembayaran = document.getElementById('metodePembayaran').value;
+
+            if (!namaPemesan || !emailPemesan || !metodePembayaran) {
+                alert('Lengkapi form pemesanan terlebih dahulu.');
+                return;
+            }
+
+            const dataFilm = getFilmById(selectedJadwal.id_film);
+            const dataStudio = getStudioById(selectedJadwal.id_studio);
+            const total = selectedSeats.length * selectedJadwal.harga;
+            const kodeBooking = 'BK' + Date.now();
+
+            tiketTerjual[selectedJadwal.id_jadwal] = [
+                ...(tiketTerjual[selectedJadwal.id_jadwal] || []),
+                ...selectedSeats
+            ];
+
+            successBox.style.display = 'block';
+            successBox.textContent =
+                'Pemesanan berhasil\n\n' +
+                'Kode Booking: ' + kodeBooking + '\n' +
+                'Nama: ' + namaPemesan + '\n' +
+                'Email: ' + emailPemesan + '\n' +
+                'Film: ' + dataFilm.judul_film + '\n' +
+                'Studio: ' + dataStudio.nama_studio + '\n' +
+                'Tanggal: ' + selectedJadwal.tanggal + '\n' +
+                'Jam: ' + selectedJadwal.jam + '\n' +
+                'Kursi: ' + selectedSeats.join(', ') + '\n' +
+                'Metode Pembayaran: ' + metodePembayaran + '\n' +
+                'Total Bayar: ' + formatRupiah(total);
+
+            selectedSeats = [];
+            bookingForm.reset();
+            renderSeatMap();
+            renderSummary();
+        });
+
+        renderTable('filmTable', film);
+        renderTable('studioTable', studio);
+        renderTable('kursiTable', kursi);
+        renderTable('jadwalTable', jadwal);
+        renderJadwal();
+        renderSummary();
+    </script>
+</body>
+
+</html>
